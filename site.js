@@ -476,3 +476,67 @@
   };
   requestAnimationFrame(tick);
 })();
+
+/* On Set header: the film's photos piled small at all angles, trailer window in the middle, pile spreads on scroll */
+(function () {
+  var hero = document.querySelector('.hero.collage');
+  if (!hero) return;
+  var pile = hero.querySelector('.pile'), IMG = hero.dataset.pile.split(','), figs = [];
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function build() {
+    var seed = 7, rnd = function () { return (seed = (seed * 16807) % 2147483647) / 2147483647; };
+    var W = pile.offsetWidth, H = pile.offsetHeight, small = innerWidth < 760, cell = small ? 62 : 92;
+    var cols = Math.ceil(W / cell) + 1, rows = Math.ceil(H / cell) + 1, spots = [], i, j, t;
+    for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) spots.push([c, r]);
+    for (var k = 0; k < 2; k++) spots = spots.concat(spots.slice(0, Math.floor(rows * cols * .45)));
+    for (i = spots.length - 1; i > 0; i--) { j = Math.floor(rnd() * (i + 1)); t = spots[i]; spots[i] = spots[j]; spots[j] = t; }
+    var bag = [], next = function () {
+      if (!bag.length) { bag = IMG.slice(); for (var a = bag.length - 1; a > 0; a--) { var b = Math.floor(rnd() * (a + 1)), x = bag[a]; bag[a] = bag[b]; bag[b] = x; } }
+      return bag.pop();
+    };
+    pile.innerHTML = spots.map(function (s) {
+      var x = (s[0] + rnd() - .3) * cell, y = (s[1] + rnd() - .3) * cell;
+      var w = Math.round((small ? 60 : 84) + rnd() * (small ? 60 : 110)), ang = (rnd() - .5) * 70;
+      return '<figure style="--x:' + x.toFixed(0) + 'px;--y:' + y.toFixed(0) + 'px;--w:' + w + 'px;--r:' + ang.toFixed(1) + 'deg;transition-delay:' + Math.round(rnd() * 900) + 'ms"><img src="../' + next() + '" alt="" decoding="async"></figure>';
+    }).join('');
+    figs = Array.prototype.map.call(pile.children, function (f) { return { f: f, x: parseFloat(f.style.getPropertyValue('--x')), y: parseFloat(f.style.getPropertyValue('--y')) }; });
+  }
+  function settle() { figs.forEach(function (o) { o.f.style.transition = 'transform .15s linear'; o.f.style.transitionDelay = '0ms'; }); }
+  var ticking = false, cue = hero.querySelector('.cue');
+  addEventListener('scroll', function () {
+    if (ticking || reduce) return; ticking = true;
+    requestAnimationFrame(function () {
+      ticking = false;
+      var p = Math.min(1, scrollY / innerHeight), cx = pile.offsetWidth / 2, cy = pile.offsetHeight / 2;
+      if (p > 1.2) return;
+      figs.forEach(function (o) { o.f.style.setProperty('--sx', ((o.x - cx) * p * .9).toFixed(1) + 'px'); o.f.style.setProperty('--sy', ((o.y - cy) * p * .9).toFixed(1) + 'px'); });
+      cue.style.opacity = Math.max(0, 1 - p * 4);
+    });
+  }, { passive: true });
+  var rt, lastW = innerWidth;
+  addEventListener('resize', function () { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rt); rt = setTimeout(function () { build(); settle(); }, 250); });
+  cue.addEventListener('click', function (e) {
+    e.preventDefault();
+    var m = document.getElementById('more'), y = m ? m.getBoundingClientRect().top + scrollY : innerHeight;
+    if (window.__lenis) window.__lenis.scrollTo(y); else scrollTo({ top: y, behavior: 'smooth' });
+  });
+  var wb = hero.querySelector('.cwatch');
+  function sound() {
+    if (!wb.parentNode) return;
+    var f = document.createElement('iframe'), id = wb.dataset.yt;
+    f.className = 'player'; f.title = wb.getAttribute('aria-label');
+    f.src = id.indexOf('v:') === 0 ? 'https://player.vimeo.com/video/' + id.slice(2) + '?autoplay=1&dnt=1' : 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1';
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+    var bg = hero.querySelector('.ytbg'); if (bg) bg.remove();
+    hero.querySelector('.scr').appendChild(f); wb.remove(); hero.querySelector('.win').classList.add('snd');
+    hero.classList.add('go', 'open');
+  }
+  wb.addEventListener('click', sound);
+  if (location.hash === '#trailer') setTimeout(sound, 300);
+  build();
+  requestAnimationFrame(function () { requestAnimationFrame(function () {
+    hero.classList.add('go');
+    setTimeout(function () { hero.classList.add('open'); }, reduce ? 0 : 1300);
+    setTimeout(settle, 2600);
+  }); });
+})();

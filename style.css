@@ -551,3 +551,44 @@ html.lb-open{overflow:hidden}
 .reel-hint.on{transform:none}
 .reel-hint .arr{display:inline-block;animation:reelHintBob 1.4s ease-in-out infinite}
 @keyframes reelHintBob{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+
+/* ---------- On Set header: collage of the film's photos, trailer in a window */
+.hero.collage{height:100vh;height:100svh;background:#e9e8e4;overflow:hidden}
+.hero.collage::before,.hero.collage::after{display:none}
+.collage .pile{position:absolute;inset:-6vh -6vw}
+.collage .pile figure{position:absolute;left:var(--x);top:var(--y);width:var(--w);background:#fff;padding:3px;box-shadow:0 1px 3px rgba(0,0,0,.25);transform:translate(-50%,-50%) rotate(var(--r)) scale(1.6);opacity:0;will-change:transform}
+.collage .pile figure img{display:block;width:100%;height:auto}
+.collage.go .pile figure{opacity:1;transform:translate(calc(-50% + var(--sx,0px)),calc(-50% + var(--sy,0px))) rotate(var(--r));transition:transform .7s var(--expo),opacity .25s}
+.collage .win{position:absolute;left:50%;top:50%;width:min(58vw,1040px);aspect-ratio:2.39/1;transform:translate(-50%,-50%) rotate(-1.2deg) scale(.6);opacity:0;z-index:5;padding:8px;background:#fff;box-shadow:0 4px 10px rgba(0,0,0,.25),0 24px 70px rgba(0,0,0,.35)}
+.collage.open .win{opacity:1;transform:translate(-50%,-50%) rotate(-1.2deg);transition:transform 1s var(--expo),opacity .4s}
+.collage .scr{position:relative;width:100%;height:100%;overflow:hidden;background:#111}
+.collage .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.collage .win .ytbg{z-index:1}
+.collage .win .ytbg iframe{width:100%;height:auto;aspect-ratio:16/9;transform:translate(-50%,-50%) scale(1.01)}
+.collage .win .ytbg.on{transition:opacity 1s var(--out) 2s}
+.collage .cwatch{position:absolute;left:22px;bottom:22px;z-index:3;display:block;font:inherit;text-transform:uppercase;letter-spacing:0;background:#fff;color:var(--ink);border:0;padding:8px 11px;cursor:pointer}
+.collage .cwatch:hover,.collage .cwatch:focus-visible{background:var(--ink);color:#fff}
+.collage .scr .player{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:4}
+.ctag{position:absolute;left:var(--x);top:var(--y);z-index:6;background:var(--paper);color:var(--ink);padding:6px 9px 5px;transform:rotate(var(--r)) translateY(16px);opacity:0;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.collage.open .ctag{opacity:1;transform:rotate(var(--r));transition:opacity .5s,transform .8s var(--expo);transition-delay:var(--d)}
+.ctag.big{font-size:clamp(28px,3.6vw,64px);line-height:.9;padding:10px 14px 8px;white-space:normal;max-width:9em}
+.ctag.ink{background:var(--ink);color:#fff}
+.ctag small{color:var(--mute);font-size:11px;display:block;margin-bottom:3px}
+.collage .cue{position:absolute;left:50%;bottom:0;transform:translate(-50%,100%);z-index:7;background:var(--ink);color:#fff;padding:14px 22px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;white-space:nowrap;transition:transform .7s var(--expo)}
+.collage.open .cue{transform:translate(-50%,0);transition-delay:.9s}
+.collage .cue i{font-style:normal;font-size:20px;animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(-2px)}50%{transform:translateY(4px)}}
+body.collage.at-top .caption{opacity:0!important;pointer-events:none!important}
+body.collage .top{mix-blend-mode:normal;color:var(--ink)}
+body.collage .caption>p,body.collage .down{display:none}
+.collage .win.snd{aspect-ratio:16/9}
+body.collage .top a{background-color:var(--paper);color:var(--ink);padding:3px 5px;margin:-3px -5px}
+@media (max-width:760px){
+  .collage .win{width:92vw}
+  .ctag{left:var(--mx);top:var(--my);font-size:13px}
+  .ctag.big{font-size:9vw}
+  .ctag.lg,.collage .cue .lg{display:none}
+  .collage .cue{bottom:44px}
+  body.collage.at-top .prev{opacity:0;pointer-events:none}
+}
+@media (prefers-reduced-motion:reduce){.collage .pile figure,.collage .win,.ctag{transition:none!important}.collage .cue i{animation:none}}
