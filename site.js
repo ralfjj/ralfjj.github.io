@@ -401,11 +401,24 @@
 /* works reel: a small automatic scroll "peek" at the start, so it's clear the page scrolls */
 (function () {
   if (!document.querySelector('.reel-item') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var stop = false, cancel = function () { stop = true; };
+  var stop = false, hint = null;
+  var cancel = function () {
+    stop = true;
+    if (hint) { hint.classList.remove('on'); setTimeout(function () { hint && hint.remove(); hint = null; }, 500); }
+  };
   ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (t) { window.addEventListener(t, cancel, { passive: true, once: true }); });
+  var showHint = function () {   // boss 29.11: strip that says there is another trailer below, gone on the first real scroll
+    if (stop || hint || document.querySelectorAll('.reel-item').length < 2) return;
+    hint = document.createElement('div');
+    hint.className = 'reel-hint'; hint.setAttribute('aria-hidden', 'true');
+    hint.innerHTML = '<span>Scroll down for next trailer</span><span class="arr">\u2193</span>';
+    document.body.appendChild(hint);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { hint && hint.classList.add('on'); }); });
+  };
   var ease = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
   setTimeout(function () {
     if (stop || window.scrollY > 5) return;
+    showHint();
     var L = window.__lenis, d = Math.round(window.innerHeight * 0.22);
     if (L) {
       L.scrollTo(d, { duration: 1.1, easing: ease, onComplete: function () {
