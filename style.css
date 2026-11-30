@@ -553,7 +553,7 @@ html.lb-open{overflow:hidden}
 @keyframes reelHintBob{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
 
 /* ---------- On Set header: collage of the film's photos, trailer in a window */
-.hero.collage{height:100vh;height:100svh;background:#e9e8e4;overflow:hidden}
+.hero.collage{position:relative;height:100vh;height:100svh;background:#e9e8e4;overflow:hidden}
 .hero.collage::before,.hero.collage::after{display:none}
 .collage .pile{position:absolute;inset:-6vh -6vw}
 .collage .pile figure{position:absolute;left:var(--x);top:var(--y);width:var(--w);background:#fff;padding:3px;box-shadow:0 1px 3px rgba(0,0,0,.25);transform:translate(-50%,-50%) rotate(var(--r)) scale(1.6);opacity:0;will-change:transform}
